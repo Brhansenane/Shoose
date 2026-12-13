@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/*
+ * ألوان متجر أحذية بالجملة:
+ * - برتقالي محروق (لون الجلد المدبوغ) كلون أساسي للأزرار والروابط
+ * - بني داكن دافئ (إسبريسو) للنصوص والترويسة والتذييل
+ * - رملي فاتح لخلفية الصفحات، وكهرماني للشارات والتنبيهات
+ */
+@theme {
+  --font-sans: var(--font-cairo), "Segoe UI", Tahoma, sans-serif;
+
+  --color-brand-50: #fdf3ec;
+  --color-brand-100: #fbe4d3;
+  --color-brand-200: #f6c5a3;
+  --color-brand-300: #efa06e;
+  --color-brand-400: #e77636;
+  --color-brand-500: #dd5a1a;
+  --color-brand-600: #c2410c;
+  --color-brand-700: #9a3412;
+  --color-brand-800: #7c2d12;
+  --color-brand-900: #652711;
+
+  --color-ink-900: #211712;
+  --color-ink-700: #453a33;
+  --color-ink-500: #75665c;
+  --color-sand-50: #faf6f0;
+  --color-sand-100: #f3eadd;
+  --color-sand-200: #e7d9c4;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-sand-50);
+  color: var(--color-ink-900);
+}
+
+/* تركيز واضح بلوحة المفاتيح في كل العناصر التفاعلية */
+:focus-visible {
+  outline: 3px solid var(--color-brand-400);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background-color: var(--color-brand-200);
+}
+
+/* حركة خفيفة لظهور المحتوى */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
