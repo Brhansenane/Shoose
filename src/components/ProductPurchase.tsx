@@ -111,7 +111,9 @@ export function ProductPurchase({ product }: { product: Product }) {
         <h1 className="mt-1 text-3xl font-black leading-tight text-ink-900 sm:text-4xl">
           {product.name}
         </h1>
-        <p className="mt-2 font-semibold text-ink-500">اللون: {product.color}</p>
+        <p className="mt-2 font-semibold text-ink-500">
+          اللون: {product.color} · رقم الموديل: {product.modelNumber}
+        </p>
         <p className="mt-4 leading-relaxed text-ink-700">{product.description}</p>
 
         <fieldset className="mt-7">

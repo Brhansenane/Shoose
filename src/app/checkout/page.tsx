@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { resolveCartItems, useCartHydrated, useCartStore } from "@/store/cart";
 import { formatNumber, formatPrice, lineTotal, totalPairs } from "@/lib/pricing";
+import { buildWhatsAppOrderUrl } from "@/lib/whatsapp";
 import { EmptyState } from "@/components/EmptyState";
 import { OrderSummary } from "@/components/OrderSummary";
 import { CartIcon } from "@/components/icons";
@@ -16,7 +17,7 @@ type FormValues = {
   city: string;
   address: string;
   notes: string;
-  payment: "bank-transfer" | "cash-on-delivery";
+  payment: "whatsapp" | "cash-on-delivery";
 };
 
 const INITIAL: FormValues = {
@@ -26,7 +27,7 @@ const INITIAL: FormValues = {
   city: "",
   address: "",
   notes: "",
-  payment: "bank-transfer",
+  payment: "whatsapp",
 };
 
 function validate(values: FormValues): Partial<Record<keyof FormValues, string>> {
@@ -67,9 +68,18 @@ export default function CheckoutPage() {
     setErrors(validation);
     if (Object.keys(validation).length > 0) return;
 
-    setSubmitting(true);
-    // لا يوجد باك إند حالياً: لا تُرسل أي بيانات، ونعرض نجاحاً وهمياً برقم طلب تجريبي.
     const orderNumber = `WS-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    if (values.payment === "whatsapp") {
+      // تحويل مباشر إلى واتساب المتجر مع رسالة جاهزة بكل بيانات الطلب والمنشأة.
+      const url = buildWhatsAppOrderUrl(lines, values, orderNumber);
+      clear();
+      window.location.href = url;
+      return;
+    }
+
+    setSubmitting(true);
+    // الدفع عند الاستلام: لا يوجد باك إند حالياً، فنعرض نجاحاً وهمياً برقم طلب تجريبي.
     window.setTimeout(() => {
       clear();
       router.push(`/order-success?order=${orderNumber}`);
@@ -159,9 +169,9 @@ export default function CheckoutPage() {
                   {(
                     [
                       {
-                        value: "bank-transfer",
-                        title: "تحويل بنكي",
-                        text: "سنرسل بيانات الحساب بعد تأكيد الطلب هاتفياً.",
+                        value: "whatsapp",
+                        title: "الإتمام عبر واتساب",
+                        text: "سيتم تحويلك مباشرة إلى واتساب المتجر مع رسالة جاهزة فيها منتجاتك وبيانات منشأتك، ويُتفق على الدفع والشحن في المحادثة.",
                       },
                       {
                         value: "cash-on-delivery",
@@ -204,10 +214,16 @@ export default function CheckoutPage() {
                 disabled={submitting}
                 className="w-full rounded-2xl bg-brand-600 px-6 py-4 text-lg font-black text-white transition-colors hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
               >
-                {submitting ? "جارٍ إرسال الطلب..." : "تأكيد الطلب"}
+                {submitting
+                  ? "جارٍ إرسال الطلب..."
+                  : values.payment === "whatsapp"
+                    ? "إتمام الطلب عبر واتساب"
+                    : "تأكيد الطلب — الدفع عند الاستلام"}
               </button>
               <p className="text-center text-sm text-ink-500">
-                بالضغط على تأكيد الطلب فأنت توافق على التواصل معك لتأكيد الكميات والشحن.
+                بالضغط على زر الإتمام فأنت توافق على التواصل معك لتأكيد الكميات والشحن.
+                {values.payment === "whatsapp" &&
+                  " ستُفتح محادثة واتساب فيها تفاصيل طلبك جاهزة للإرسال."}
               </p>
             </form>
 

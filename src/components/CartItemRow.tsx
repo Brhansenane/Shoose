@@ -42,7 +42,7 @@ export function CartItemRow({ line }: { line: ResolvedCartItem }) {
           </Link>
         </h3>
         <p className="mt-1 text-sm text-ink-500">
-          {option.label} · اللون: {product.color}
+          {option.label} · اللون: {product.color} · رقم الموديل: {product.modelNumber}
         </p>
         <p className="mt-1 text-sm text-ink-500">
           سعر الزوج: {formatPrice(option.pricePerPair)} · سعر الكرتون:{" "}

@@ -65,6 +65,7 @@ const twoDozens = (
 export const products: Product[] = [
   {
     id: "p01",
+    modelNumber: "601",
     slug: "running-shoe-velocity-red",
     name: "حذاء جري خفيف «فيلوسيتي»",
     brand: "سبورت لاين",
@@ -80,6 +81,7 @@ export const products: Product[] = [
   },
   {
     id: "p02",
+    modelNumber: "602",
     slug: "leather-formal-shoe-brown",
     name: "حذاء رسمي جلد طبيعي",
     brand: "جلديات الشام",
@@ -95,6 +97,7 @@ export const products: Product[] = [
   },
   {
     id: "p03",
+    modelNumber: "603",
     slug: "casual-sneaker-white",
     name: "سنيكرز كاجوال أبيض",
     brand: "خطوة",
@@ -110,6 +113,7 @@ export const products: Product[] = [
   },
   {
     id: "p04",
+    modelNumber: "604",
     slug: "kids-light-shoe-blue",
     name: "حذاء أطفال بإضاءة",
     brand: "براعم",
@@ -124,6 +128,7 @@ export const products: Product[] = [
   },
   {
     id: "p05",
+    modelNumber: "605",
     slug: "women-heel-beige",
     name: "حذاء نسائي بكعب متوسط",
     brand: "ميلانو",
@@ -138,6 +143,7 @@ export const products: Product[] = [
   },
   {
     id: "p06",
+    modelNumber: "606",
     slug: "leather-sandal-men",
     name: "صندل رجالي جلد",
     brand: "الروّاد",
@@ -152,6 +158,7 @@ export const products: Product[] = [
   },
   {
     id: "p07",
+    modelNumber: "607",
     slug: "training-shoe-black",
     name: "حذاء تدريب أسود",
     brand: "سبورت لاين",
@@ -166,6 +173,7 @@ export const products: Product[] = [
   },
   {
     id: "p08",
+    modelNumber: "608",
     slug: "casual-loafer-grey",
     name: "لوفر كاجوال رمادي",
     brand: "أطلس",
@@ -180,6 +188,7 @@ export const products: Product[] = [
   },
   {
     id: "p09",
+    modelNumber: "609",
     slug: "women-sneaker-pink",
     name: "سنيكرز نسائي وردي",
     brand: "خطوة",
@@ -195,6 +204,7 @@ export const products: Product[] = [
   },
   {
     id: "p10",
+    modelNumber: "610",
     slug: "formal-oxford-black",
     name: "أوكسفورد رسمي أسود",
     brand: "جلديات الشام",
@@ -209,6 +219,7 @@ export const products: Product[] = [
   },
   {
     id: "p11",
+    modelNumber: "611",
     slug: "kids-school-shoe-black",
     name: "حذاء مدرسي أسود للأطفال",
     brand: "براعم",
@@ -223,6 +234,7 @@ export const products: Product[] = [
   },
   {
     id: "p12",
+    modelNumber: "612",
     slug: "sport-sandal-grey",
     name: "صندل رياضي بأحزمة",
     brand: "أطلس",
@@ -237,6 +249,7 @@ export const products: Product[] = [
   },
   {
     id: "p13",
+    modelNumber: "613",
     slug: "basketball-shoe-white-blue",
     name: "حذاء كرة سلة برقبة عالية",
     brand: "سبورت لاين",
@@ -251,6 +264,7 @@ export const products: Product[] = [
   },
   {
     id: "p14",
+    modelNumber: "614",
     slug: "women-flat-shoe-black",
     name: "حذاء نسائي مسطح",
     brand: "ميلانو",

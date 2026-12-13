@@ -29,6 +29,8 @@ export type Category = "رياضي" | "رسمي" | "كاجوال" | "أطفال"
 export type Product = {
   id: string;
   slug: string;
+  /** رقم الموديل كما يعرفه التجار، يظهر في طلب واتساب */
+  modelNumber: string;
   name: string;
   brand: string;
   category: Category;
