@@ -19,8 +19,8 @@ export const settings = {
     { minCartons: 5, rate: 0.05, label: "خصم 5% عند 5 كراتين فأكثر" },
   ],
   contact: {
-    phone: "0550 000 000",
-    whatsapp: "966550000000",
+    phone: "0508 925 667",
+    whatsapp: "966508925667",
     email: "sales@example.com",
     city: "الرياض",
     address: "المنطقة الصناعية الثانية، شارع المستودعات",
