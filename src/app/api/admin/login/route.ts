@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ADMIN_COOKIE, checkAdminPassword, createSessionToken } from "@/lib/auth";
+import { ADMIN_COOKIE, checkAdminPassword, createSessionToken, isAdminAuthenticated } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -29,4 +29,10 @@ export async function DELETE() {
   const response = NextResponse.json({ ok: true });
   response.cookies.set(ADMIN_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
   return response;
+}
+
+/** التحقق من جلسة الإدارة الحالية */
+export async function GET() {
+  const ok = await isAdminAuthenticated();
+  return NextResponse.json({ ok }, { status: ok ? 200 : 401 });
 }
