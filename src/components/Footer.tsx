@@ -59,6 +59,10 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10 px-4 py-4 text-center text-sm text-sand-200">
         © {new Date().getFullYear()} {settings.storeName} — جميع الأسعار بالجملة وبال{settings.currencyName}
+        {" · "}
+        <Link href="/admin" className="font-bold hover:text-white">
+          لوحة الإدارة
+        </Link>
       </div>
     </footer>
   );
