@@ -1,11 +1,5 @@
 import { settings } from "@/config/settings";
-import {
-  formatNumber,
-  formatPrice,
-  lineTotal,
-  orderTotals,
-  totalPairs,
-} from "@/lib/pricing";
+import { formatNumber, totalPairs } from "@/lib/pricing";
 import type { ResolvedCartItem } from "@/lib/types";
 
 /** بيانات المنشأة كما أدخلها المستخدم في نموذج إتمام الطلب */
@@ -19,8 +13,8 @@ export type CheckoutCustomer = {
 };
 
 /**
- * بناء رسالة طلب واتساب كاملة: بيانات المنشأة + كل منتج برقم موديله
- * ونوع الكرتون وعدد الكراتين والأزواج والسعر + ملخص الطلب والخصم.
+ * بناء رسالة طلب واتساب بالنمط المطلوب: بيانات المنشأة، ثم كل منتج
+ * برقم موديله وعلامته ولونه وعدد الكراتين والأزواج، دون أسعار أو ملخص.
  * دالة نقية قابلة للاختبار.
  */
 export function buildWhatsAppOrderMessage(
@@ -28,29 +22,14 @@ export function buildWhatsAppOrderMessage(
   customer: CheckoutCustomer,
   orderNumber: string,
 ): string {
-  const totals = orderTotals(lines);
-
-  const itemLines = lines.flatMap(({ item, product, option }, index) => [
-    `${index + 1}) ${product.name}`,
-    `   رقم الموديل: ${product.modelNumber}`,
-    `   العلامة: ${product.brand} | اللون: ${product.color}`,
-    `   نوع الكرتون: ${option.label}`,
-    `   عدد الكراتين: ${item.cartons} (${formatNumber(totalPairs(option, item.cartons))} زوجاً)`,
-    `   سعر الزوج: ${formatPrice(option.pricePerPair)} | سعر الكرتون: ${formatPrice(option.pricePerPair * option.pairsPerCarton)}`,
-    `   إجمالي المنتج: ${formatPrice(lineTotal(option, item.cartons))}`,
-  ]);
-
-  const summaryLines = [
-    `إجمالي الكراتين: ${formatNumber(totals.totalCartons)} كرتون`,
-    `إجمالي الأزواج: ${formatNumber(totals.totalPairs)} زوج`,
-    `المجموع قبل الخصم: ${formatPrice(totals.subtotal)}`,
-    ...(totals.discountAmount > 0
-      ? [
-          `خصم الكمية (${Math.round(totals.discountRate * 100)}%): −${formatPrice(totals.discountAmount)}`,
-        ]
-      : []),
-    `المجموع النهائي: ${formatPrice(totals.grandTotal)}`,
-  ];
+  const itemBlocks = lines.map(({ item, product, option }, index) =>
+    [
+      `${index + 1}) ${product.name}`,
+      `   رقم الموديل: ${product.modelNumber}`,
+      `   العلامة: ${product.brand} | اللون: ${product.color}`,
+      `   عدد الكراتين: ${item.cartons} (${formatNumber(totalPairs(option, item.cartons))} زوجاً)`,
+    ].join("\n"),
+  );
 
   return [
     `طلب جديد من متجر ${settings.storeName}`,
@@ -65,10 +44,7 @@ export function buildWhatsAppOrderMessage(
     ...(customer.notes.trim() ? [`ملاحظات: ${customer.notes.trim()}`] : []),
     "",
     "المنتجات المطلوبة:",
-    ...itemLines,
-    "",
-    "ملخص الطلب:",
-    ...summaryLines,
+    itemBlocks.join("\n\n"),
     "",
     "طريقة الدفع: عبر واتساب (يُتفق على الدفع والشحن في المحادثة)",
   ].join("\n");
