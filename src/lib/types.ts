@@ -41,6 +41,8 @@ export type Product = {
   minCartons: 1;
   /** منتج مميز يظهر في الصفحة الرئيسية */
   featured?: boolean;
+  /** ظاهر في المتجر (الافتراضي true) */
+  active?: boolean;
   /** تاريخ الإضافة (ISO) لاستخدامه في ترتيب "الأحدث" */
   createdAt: string;
 };
@@ -57,4 +59,77 @@ export type ResolvedCartItem = {
   item: CartItem;
   product: Product;
   option: CartonOption;
+};
+
+/** طريقة دفع الطلب */
+export type PaymentMethod = "whatsapp" | "cash-on-delivery";
+
+/** حالة الطلب في لوحة الإدارة */
+export type OrderStatus =
+  | "new"
+  | "confirmed"
+  | "preparing"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  new: "جديد",
+  confirmed: "تم التأكيد",
+  preparing: "قيد التجهيز",
+  shipped: "تم الشحن",
+  delivered: "تم التسليم",
+  cancelled: "ملغي",
+};
+
+/** سطر منتج داخل طلب محفوظ (لقطة وقت الطلب) */
+export type OrderItem = {
+  productId: string;
+  modelNumber: string;
+  name: string;
+  brand: string;
+  color: string;
+  category: string;
+  cartonOptionId: string;
+  cartonLabel: string;
+  pairsPerCarton: number;
+  cartons: number;
+  pairs: number;
+  pricePerPair: number;
+  lineTotal: number;
+};
+
+/** طلب محفوظ في قاعدة البيانات */
+export type Order = {
+  id: string;
+  orderNumber: string;
+  customer: {
+    businessName: string;
+    contactName: string;
+    phone: string;
+    city: string;
+    address: string;
+    notes: string;
+  };
+  payment: PaymentMethod;
+  status: OrderStatus;
+  items: OrderItem[];
+  totalCartons: number;
+  totalPairs: number;
+  subtotal: number;
+  discountRate: number;
+  discountAmount: number;
+  grandTotal: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** إشعار يظهر لزوار المتجر (منتج جديد أو إعلان من الإدارة) */
+export type StoreNotification = {
+  id: string;
+  title: string;
+  message: string;
+  href?: string;
+  productId?: string;
+  createdAt: string;
 };
