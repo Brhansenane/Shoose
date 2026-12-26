@@ -52,7 +52,7 @@ export function ProductPurchase({ product }: { product: Product }) {
       });
       return;
     }
-    const ok = addItem(product.id, option.id, cartons);
+    const ok = addItem(product.id, option.id, cartons, option.stockCartons);
     setFeedback(
       ok
         ? {

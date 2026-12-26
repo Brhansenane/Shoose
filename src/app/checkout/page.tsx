@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { resolveCartItems, useCartHydrated, useCartStore } from "@/store/cart";
 import { formatNumber, formatPrice, lineTotal, totalPairs } from "@/lib/pricing";
-import { buildWhatsAppOrderUrl } from "@/lib/whatsapp";
+import { useCatalogStore } from "@/store/catalog";
 import { EmptyState } from "@/components/EmptyState";
 import { OrderSummary } from "@/components/OrderSummary";
 import { CartIcon } from "@/components/icons";
@@ -57,33 +57,67 @@ export default function CheckoutPage() {
   const [values, setValues] = useState<FormValues>(INITIAL);
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const catalog = useCatalogStore((s) => s.products);
+  const catalogLoaded = useCatalogStore((s) => s.loaded);
+  const loadCatalog = useCatalogStore((s) => s.load);
+  useEffect(() => { void loadCatalog(); }, [loadCatalog]);
 
 
-  const lines = resolveCartItems(items);
+  const lines = resolveCartItems(items, catalog);
   const set = (patch: Partial<FormValues>) => setValues((v) => ({ ...v, ...patch }));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validate(values);
     setErrors(validation);
     if (Object.keys(validation).length > 0) return;
 
-    const orderNumber = `WS-${Math.floor(100000 + Math.random() * 900000)}`;
-
-    if (values.payment === "whatsapp") {
-      // تحويل مباشر إلى واتساب المتجر مع رسالة جاهزة بكل بيانات الطلب والمنشأة.
-      const url = buildWhatsAppOrderUrl(lines, values, orderNumber);
-      clear();
-      window.location.href = url;
-      return;
-    }
-
     setSubmitting(true);
-    // الدفع عند الاستلام: لا يوجد باك إند حالياً، فنعرض نجاحاً وهمياً برقم طلب تجريبي.
-    window.setTimeout(() => {
+    setSubmitError("");
+    try {
+      // حفظ الطلب في قاعدة البيانات أولاً (واتساب والدفع عند الاستلام معاً)،
+      // ثم التحويل إلى واتساب أو صفحة النجاح برقم الطلب الحقيقي.
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer: {
+            businessName: values.businessName,
+            contactName: values.contactName,
+            phone: values.phone,
+            city: values.city,
+            address: values.address,
+            notes: values.notes,
+          },
+          payment: values.payment,
+          items: items.map((i) => ({
+            productId: i.productId,
+            cartonOptionId: i.cartonOptionId,
+            cartons: i.cartons,
+          })),
+        }),
+      });
+      const data = (await res.json()) as {
+        orderNumber?: string;
+        whatsappUrl?: string | null;
+        error?: string;
+      };
+      if (!res.ok || !data.orderNumber) {
+        throw new Error(data.error || "تعذّر إرسال الطلب، حاول مرة أخرى.");
+      }
       clear();
-      router.push(`/order-success?order=${orderNumber}`);
-    }, 600);
+      if (data.whatsappUrl) {
+        window.location.href = data.whatsappUrl;
+        return;
+      }
+      router.push(`/order-success?order=${data.orderNumber}`);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "تعذّر إرسال الطلب، حاول مرة أخرى.",
+      );
+      setSubmitting(false);
+    }
   };
 
   const field = (
@@ -120,7 +154,7 @@ export default function CheckoutPage() {
       </p>
 
       <div className="mt-8">
-        {!mounted ? (
+        {!mounted || !catalogLoaded ? (
           <div role="status" aria-label="جارٍ التحميل" className="h-64 animate-pulse rounded-2xl bg-sand-100" />
         ) : lines.length === 0 ? (
           <EmptyState
@@ -220,6 +254,11 @@ export default function CheckoutPage() {
                     ? "إتمام الطلب عبر واتساب"
                     : "تأكيد الطلب — الدفع عند الاستلام"}
               </button>
+              {submitError && (
+                <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-center font-bold text-red-700">
+                  {submitError}
+                </p>
+              )}
               <p className="text-center text-sm text-ink-500">
                 بالضغط على زر الإتمام فأنت توافق على التواصل معك لتأكيد الكميات والشحن.
                 {values.payment === "whatsapp" &&

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categories, products } from "@/data/products";
+import { categories } from "@/data/products";
+import { getVisibleProducts } from "@/lib/store-data";
 import { settings } from "@/config/settings";
 import { ProductCard } from "@/components/ProductCard";
 import { BoxIcon, TagIcon, TruckIcon } from "@/components/icons";
@@ -29,7 +30,10 @@ const STEPS = [
   },
 ];
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const products = await getVisibleProducts();
   const featured = products.filter((p) => p.featured);
 
   return (

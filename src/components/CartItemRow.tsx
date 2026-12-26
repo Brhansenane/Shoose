@@ -57,7 +57,7 @@ export function CartItemRow({ line }: { line: ResolvedCartItem }) {
         <QuantityStepper
           value={item.cartons}
           max={option.stockCartons}
-          onChange={(v) => setCartons(item.productId, item.cartonOptionId, v)}
+          onChange={(v) => setCartons(item.productId, item.cartonOptionId, v, option.stockCartons)}
           label={`عدد كراتين ${product.name}`}
         />
         <div className="text-end">

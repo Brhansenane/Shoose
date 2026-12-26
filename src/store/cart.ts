@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { getProductById } from "@/data/products";
-import type { CartItem, ResolvedCartItem } from "@/lib/types";
+import type { CartItem, Product, ResolvedCartItem } from "@/lib/types";
 
 type CartState = {
   items: CartItem[];
@@ -10,32 +9,25 @@ type CartState = {
    * إضافة كراتين إلى السلة. تُرجع false إذا تجاوز المجموع المخزون
    * (لا تُضاف كمية جزئية بصمت).
    */
-  addItem: (productId: string, cartonOptionId: string, cartons: number) => boolean;
+  addItem: (productId: string, cartonOptionId: string, cartons: number, stockCartons: number) => boolean;
   /** تعيين عدد كراتين عنصر (يُقيّد بين 1 والمخزون) */
-  setCartons: (productId: string, cartonOptionId: string, cartons: number) => void;
+  setCartons: (productId: string, cartonOptionId: string, cartons: number, stockCartons: number) => void;
   removeItem: (productId: string, cartonOptionId: string) => void;
   clear: () => void;
 };
-
-function findOption(productId: string, cartonOptionId: string) {
-  return getProductById(productId)?.cartonOptions.find(
-    (o) => o.id === cartonOptionId,
-  );
-}
 
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
 
-      addItem: (productId, cartonOptionId, cartons) => {
-        const option = findOption(productId, cartonOptionId);
-        if (!option || cartons < 1) return false;
+      addItem: (productId, cartonOptionId, cartons, stockCartons) => {
+        if (cartons < 1) return false;
         const existing = get().items.find(
           (i) => i.productId === productId && i.cartonOptionId === cartonOptionId,
         );
         const nextTotal = (existing?.cartons ?? 0) + cartons;
-        if (nextTotal > option.stockCartons) return false;
+        if (nextTotal > stockCartons) return false;
 
         set((state) => ({
           items: existing
@@ -47,10 +39,8 @@ export const useCartStore = create<CartState>()(
         return true;
       },
 
-      setCartons: (productId, cartonOptionId, cartons) => {
-        const option = findOption(productId, cartonOptionId);
-        if (!option) return;
-        const clamped = Math.min(Math.max(1, cartons), option.stockCartons);
+      setCartons: (productId, cartonOptionId, cartons, stockCartons) => {
+        const clamped = Math.min(Math.max(1, cartons), Math.max(1, stockCartons));
         set((state) => ({
           items: state.items.map((i) =>
             i.productId === productId && i.cartonOptionId === cartonOptionId
@@ -75,9 +65,12 @@ export const useCartStore = create<CartState>()(
 );
 
 /** ربط عناصر السلة بالمنتجات وخيارات الكراتين للعرض والحساب */
-export function resolveCartItems(items: CartItem[]): ResolvedCartItem[] {
+export function resolveCartItems(
+  items: CartItem[],
+  products: Product[],
+): ResolvedCartItem[] {
   return items.flatMap((item) => {
-    const product = getProductById(item.productId);
+    const product = products.find((p) => p.id === item.productId);
     const option = product?.cartonOptions.find(
       (o) => o.id === item.cartonOptionId,
     );

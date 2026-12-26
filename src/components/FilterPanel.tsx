@@ -1,6 +1,5 @@
 "use client";
 
-import { brands, categories, colors } from "@/data/products";
 import { settings } from "@/config/settings";
 
 export type ProductFilters = {
@@ -24,6 +23,9 @@ export const EMPTY_FILTERS: ProductFilters = {
 };
 
 type Props = {
+  brands: string[];
+  categories: string[];
+  colors: string[];
   filters: ProductFilters;
   onChange: (filters: ProductFilters) => void;
   onReset: () => void;
@@ -81,7 +83,7 @@ function CheckboxGroup({
   );
 }
 
-export function FilterPanel({ filters, onChange, onReset, idPrefix = "filter" }: Props) {
+export function FilterPanel({ brands, categories, colors, filters, onChange, onReset, idPrefix = "filter" }: Props) {
   const set = (patch: Partial<ProductFilters>) => onChange({ ...filters, ...patch });
 
   return (

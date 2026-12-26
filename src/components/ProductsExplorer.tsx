@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { products } from "@/data/products";
+import type { Product } from "@/lib/types";
 import { ProductCard } from "./ProductCard";
 import { EmptyState } from "./EmptyState";
 import {
@@ -12,8 +12,10 @@ import {
 import { CloseIcon, SearchIcon } from "./icons";
 
 export function ProductsExplorer({
+  products,
   initialCategory = "",
 }: {
+  products: Product[];
   initialCategory?: string;
 }) {
   const [filters, setFilters] = useState<ProductFilters>({
@@ -54,11 +56,14 @@ export function ProductsExplorer({
       default:
         return filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     }
-  }, [filters]);
+  }, [filters, products]);
 
   const reset = () => setFilters(EMPTY_FILTERS);
   const panel = (idPrefix: string) => (
     <FilterPanel
+      brands={[...new Set(products.map((p) => p.brand))]}
+      categories={[...new Set(products.map((p) => p.category))]}
+      colors={[...new Set(products.map((p) => p.color))]}
       filters={filters}
       onChange={setFilters}
       onReset={reset}

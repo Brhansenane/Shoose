@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { categories } from "@/data/products";
 import { ProductsExplorer } from "@/components/ProductsExplorer";
+import { getVisibleProducts } from "@/lib/store-data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "المنتجات",
@@ -16,5 +19,6 @@ export default async function ProductsPage({
   const initialCategory =
     category && (categories as string[]).includes(category) ? category : "";
 
-  return <ProductsExplorer initialCategory={initialCategory} />;
+  const products = await getVisibleProducts();
+  return <ProductsExplorer products={products} initialCategory={initialCategory} />;
 }

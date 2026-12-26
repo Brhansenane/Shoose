@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { resolveCartItems, useCartHydrated, useCartStore } from "@/store/cart";
+import { useCatalogStore } from "@/store/catalog";
+import { useEffect } from "react";
 import { CartItemRow } from "@/components/CartItemRow";
 import { EmptyState } from "@/components/EmptyState";
 import { OrderSummary } from "@/components/OrderSummary";
@@ -12,7 +14,11 @@ export default function CartPage() {
   const clear = useCartStore((s) => s.clear);
   const mounted = useCartHydrated();
 
-  const lines = resolveCartItems(items);
+  const catalog = useCatalogStore((s) => s.products);
+  const catalogLoaded = useCatalogStore((s) => s.loaded);
+  const loadCatalog = useCatalogStore((s) => s.load);
+  useEffect(() => { void loadCatalog(); }, [loadCatalog]);
+  const lines = resolveCartItems(items, catalog);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -22,7 +28,7 @@ export default function CartPage() {
       </p>
 
       <div className="mt-8">
-        {!mounted ? (
+        {!mounted || !catalogLoaded ? (
           <div role="status" aria-label="جارٍ تحميل السلة" className="space-y-4">
             {[1, 2].map((i) => (
               <div key={i} className="h-36 animate-pulse rounded-2xl bg-sand-100" />

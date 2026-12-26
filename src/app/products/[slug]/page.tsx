@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProductBySlug, products } from "@/data/products";
+import { getProductBySlug, getVisibleProducts } from "@/lib/store-data";
+
+export const dynamic = "force-dynamic";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductPurchase } from "@/components/ProductPurchase";
-
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
 
 export async function generateMetadata({
   params,
@@ -15,7 +13,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "منتج غير موجود" };
   return {
     title: product.name,
@@ -29,10 +27,10 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
-  if (!product) notFound();
+  const product = await getProductBySlug(slug);
+  if (!product || product.active === false) notFound();
 
-  const related = products
+  const related = (await getVisibleProducts())
     .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 3);
 
